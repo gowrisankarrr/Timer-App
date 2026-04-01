@@ -1,0 +1,50 @@
+# Gradle
+
+.gradle/
+build/
+
+# Local configuration
+
+local.properties
+
+# IDE files
+
+.idea/
+*.iml
+
+# Android Studio / IntelliJ
+
+*.log
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS files
+
+.DS_Store
+Thumbs.db
+
+# APK files
+
+*.apk
+*.aab
+
+# Generated files
+
+app/build/
+app/release/
+app/debug/
+
+# Firebase (optional - keep if sensitive)
+
+google-services.json
+
+# Kotlin
+
+*.class
+
+# Misc
+
+*.tmp
+*.bak
+*.swp
