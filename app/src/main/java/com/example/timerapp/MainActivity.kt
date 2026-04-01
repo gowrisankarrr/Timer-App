@@ -27,23 +27,35 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        val taskNameInput = findViewById<EditText>(R.id.etTaskName)
         val workInput = findViewById<EditText>(R.id.etWorkDuration)
         val breakInput = findViewById<EditText>(R.id.etBreakDuration)
         val btnStart = findViewById<Button>(R.id.btnStart)
         val btnViewReport = findViewById<Button>(R.id.btnViewReport)
+        
         btnViewReport.setOnClickListener {
             startActivity(Intent(this, ReportActivity::class.java))
         }
+
         btnStart.setOnClickListener {
-            val work = workInput.text.toString().toLongOrNull() ?: 1L
-            val brk = breakInput.text.toString().toLongOrNull() ?: 1L
+            val taskName = taskNameInput.text.toString().trim()
+            if (taskName.isEmpty()) {
+                Toast.makeText(this, "Please enter a task name", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val work = workInput.text.toString().toLongOrNull() ?: 30L
+            val brk = breakInput.text.toString().toLongOrNull() ?: 10L
 
             val prefs = getSharedPreferences("timer_prefs", MODE_PRIVATE)
             prefs.edit()
+                .putString("current_task_name", taskName)
                 .putLong("work_duration", work)
                 .putLong("break_duration", brk)
                 .putBoolean("is_acknowledged", false)
                 .apply()
+
+            FirebaseLogger.startSession(this, taskName, work, brk)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -58,11 +70,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun startWork() {
         val prefs = getSharedPreferences("timer_prefs", MODE_PRIVATE)
-        val work = prefs.getLong("work_duration", 1L)
+        val work = prefs.getLong("work_duration", 30L)
 
         val wm = WorkManager.getInstance(this)
         wm.cancelAllWork()
-        WorkManager.getInstance(this).cancelAllWorkByTag("WORK_TASK")
+        
         val req = OneTimeWorkRequestBuilder<WorkWorker>()
             .setInitialDelay(work, TimeUnit.MINUTES)
             .addTag("WORK_TASK")
@@ -70,6 +82,6 @@ class MainActivity : AppCompatActivity() {
 
         wm.enqueue(req)
 
-        Toast.makeText(this, "Work started", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Work timer started for " + prefs.getString("current_task_name", "task"), Toast.LENGTH_SHORT).show()
     }
 }

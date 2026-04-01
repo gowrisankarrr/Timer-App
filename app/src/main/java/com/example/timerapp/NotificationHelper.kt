@@ -80,6 +80,10 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(NOTIFICATION_ID, builder.build())
     }
 
+    fun showRelaxOptionsNotification() {
+        showRestartEndNotification()
+    }
+
     fun cancelNotification() {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.cancel(NOTIFICATION_ID)

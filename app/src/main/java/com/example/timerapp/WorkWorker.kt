@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 
 class WorkWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
-        FirebaseLogger.logEvent("BREAK_TRIGGERED")
+        FirebaseLogger.logEvent(applicationContext, "BREAK_TRIGGERED")
 
         val notificationHelper = NotificationHelper(applicationContext)
         notificationHelper.showBreakNotification()

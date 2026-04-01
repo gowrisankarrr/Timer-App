@@ -6,10 +6,11 @@ import androidx.work.WorkerParameters
 
 class BreakWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
-        FirebaseLogger.logEvent("BREAK_COMPLETED")
+        FirebaseLogger.logEvent(applicationContext, "BREAK_COMPLETED")
 
         val notificationHelper = NotificationHelper(applicationContext)
-        notificationHelper.showRestartEndNotification()
+        notificationHelper.showRelaxOptionsNotification()
+
         return Result.success()
     }
 }
