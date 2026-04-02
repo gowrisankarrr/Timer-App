@@ -33,6 +33,16 @@
                 android:layout_weight="1"/>
 
             <ImageButton
+                android:id="@+id/btnCompleteSession"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_done_outline"
+                android:tint="#4CAF50"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Mark as Completed"
+                android:visibility="gone"/>
+
+            <ImageButton
                 android:id="@+id/btnDeleteSession"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -47,8 +57,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="16sp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="8dp"
             android:gravity="center"/>
+
+        <TextView
+            android:id="@+id/tvDistractions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textStyle="italic"
+            android:textColor="#757575"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"/>
 
         <TextView
             android:layout_width="wrap_content"

@@ -23,7 +23,7 @@ class TimerReceiver : BroadcastReceiver() {
         when (intent.action) {
             "ACTION_OK" -> {
                 FirebaseLogger.logEvent(context, "BREAK_ACCEPTED")
-                
+
                 // Mark as acknowledged to stop reminders
                 prefs.edit().putBoolean("is_acknowledged", true).apply()
                 workManager.cancelAllWorkByTag("REMINDER_TASK")

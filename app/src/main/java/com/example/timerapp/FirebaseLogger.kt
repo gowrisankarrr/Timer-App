@@ -12,6 +12,24 @@ object FirebaseLogger {
         val prefs = context.getSharedPreferences("timer_prefs", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         
+        // Mark previous IN_PROGRESS sessions as COMPLETED
+        db.collection("sessions")
+            .whereEqualTo("status", "IN_PROGRESS")
+            .get()
+            .addOnSuccessListener { result ->
+                for (doc in result) {
+                    // Ensure we don't mark the newly created session as completed
+                    if (doc.id != sessionId) {
+                        db.collection("sessions").document(doc.id).update(
+                            "status", "COMPLETED", 
+                            "endReason", "NEW_TASK_STARTED",
+                            "endTime", Calendar.getInstance().time,
+                            "distractions", "$taskName Assigned"
+                        )
+                    }
+                }
+            }
+
         prefs.edit()
             .putString("current_session_id", sessionId)
             .putString("current_task_name", taskName)
@@ -32,7 +50,8 @@ object FirebaseLogger {
             "status" to "IN_PROGRESS",
             "workMs" to 0L,
             "breakMs" to 0L,
-            "idleMs" to 0L
+            "idleMs" to 0L,
+            "distractions" to ""
         )
 
         db.collection("sessions").document(sessionId).set(sessionData)
@@ -59,7 +78,6 @@ object FirebaseLogger {
             .putLong("last_state_change_time", now)
             .apply()
 
-        // Sync to Firestore
         val firestoreKey = when (lastState) {
             "WORK" -> "workMs"
             "BREAK" -> "breakMs"
@@ -80,7 +98,6 @@ object FirebaseLogger {
         db.collection("sessions").document(sessionId)
             .collection("logs").add(log)
             
-        // Automatic state mapping for common events
         when (event) {
             "BREAK_TRIGGERED" -> updateState(context, "IDLE")
             "BREAK_ACCEPTED" -> updateState(context, "BREAK")
@@ -97,8 +114,8 @@ object FirebaseLogger {
         db.collection("user_logs").add(log)
     }
 
-    fun endSession(context: Context, reason: String) {
-        updateState(context, "ENDED") // Finalize the last state's time
+    fun endSession(context: Context, reason: String, distractions: String = "") {
+        updateState(context, "ENDED")
         val prefs = context.getSharedPreferences("timer_prefs", Context.MODE_PRIVATE)
         val sessionId = prefs.getString("current_session_id", null) ?: return
         val startTimeMillis = prefs.getLong("session_start_time", 0L)
@@ -110,9 +127,18 @@ object FirebaseLogger {
                 "status", "COMPLETED",
                 "endTime", Calendar.getInstance().time,
                 "endReason", reason,
-                "totalTimeMinutes", totalMinutes
+                "totalTimeMinutes", totalMinutes,
+                "distractions", distractions
             )
             
         logEvent(context, "SESSION_END: $reason")
+    }
+
+    fun markAsCompleted(sessionId: String, distractions: String) {
+        db.collection("sessions").document(sessionId).update(
+            "status", "COMPLETED",
+            "distractions", distractions,
+            "endTime", Calendar.getInstance().time
+        )
     }
 }
