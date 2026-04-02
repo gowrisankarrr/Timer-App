@@ -96,7 +96,7 @@ class ReportActivity : AppCompatActivity() {
             .setView(input)
             .setPositiveButton("Finish") { _, _ ->
                 val distractions = input.text.toString().trim()
-                FirebaseLogger.markAsCompleted(session.id, distractions)
+                FirebaseLogger.markAsCompleted(this, session.id, distractions)
 
                 // Cancel all ongoing work and notifications if this was the active session
                 val prefs = getSharedPreferences("timer_prefs", MODE_PRIVATE)

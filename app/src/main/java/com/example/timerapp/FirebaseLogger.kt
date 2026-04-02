@@ -18,12 +18,15 @@ object FirebaseLogger {
             .get()
             .addOnSuccessListener { result ->
                 for (doc in result) {
-                    // Ensure we don't mark the newly created session as completed
                     if (doc.id != sessionId) {
+                        val startTime = doc.getTimestamp("startTime")?.toDate()?.time ?: 0L
+                        val totalMinutes = if (startTime > 0) (now - startTime) / 60000 else 0L
+                        
                         db.collection("sessions").document(doc.id).update(
                             "status", "COMPLETED", 
                             "endReason", "NEW_TASK_STARTED",
                             "endTime", Calendar.getInstance().time,
+                            "totalTimeMinutes", totalMinutes,
                             "distractions", "$taskName Assigned"
                         )
                     }
@@ -134,11 +137,25 @@ object FirebaseLogger {
         logEvent(context, "SESSION_END: $reason")
     }
 
-    fun markAsCompleted(sessionId: String, distractions: String) {
-        db.collection("sessions").document(sessionId).update(
-            "status", "COMPLETED",
-            "distractions", distractions,
-            "endTime", Calendar.getInstance().time
-        )
+    fun markAsCompleted(context: Context, sessionId: String, distractions: String) {
+        val prefs = context.getSharedPreferences("timer_prefs", Context.MODE_PRIVATE)
+        val currentSessionId = prefs.getString("current_session_id", null)
+        
+        if (sessionId == currentSessionId) {
+            updateState(context, "ENDED")
+        }
+
+        db.collection("sessions").document(sessionId).get().addOnSuccessListener { doc ->
+            val startTime = doc.getTimestamp("startTime")?.toDate()?.time ?: 0L
+            val now = System.currentTimeMillis()
+            val totalMinutes = if (startTime > 0) (now - startTime) / 60000 else 0L
+            
+            db.collection("sessions").document(sessionId).update(
+                "status", "COMPLETED",
+                "distractions", distractions,
+                "endTime", Calendar.getInstance().time,
+                "totalTimeMinutes", totalMinutes
+            )
+        }
     }
 }
