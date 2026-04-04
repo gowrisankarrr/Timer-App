@@ -24,7 +24,12 @@
         <activity
             android:name="com.example.timerapp.ReportActivity"
             android:exported="false"
-            android:label="Behavior Report" />
+            android:label="Session History" />
+
+        <activity
+            android:name="com.example.timerapp.SessionDetailActivity"
+            android:exported="false"
+            android:label="Session Details" />
 
         <receiver
             android:name="com.example.timerapp.TimerReceiver"
