@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.google.android.material.chip.ChipGroup
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
@@ -30,11 +31,40 @@ class MainActivity : AppCompatActivity() {
         val taskNameInput = findViewById<EditText>(R.id.etTaskName)
         val workInput = findViewById<EditText>(R.id.etWorkDuration)
         val breakInput = findViewById<EditText>(R.id.etBreakDuration)
+        val cgWork = findViewById<ChipGroup>(R.id.cgWorkDuration)
+        val cgBreak = findViewById<ChipGroup>(R.id.cgBreakDuration)
         val btnStart = findViewById<Button>(R.id.btnStart)
         val btnViewReport = findViewById<Button>(R.id.btnViewReport)
         
         btnViewReport.setOnClickListener {
             startActivity(Intent(this, ReportActivity::class.java))
+        }
+
+        cgWork.setOnCheckedStateChangeListener { group, checkedIds ->
+            if (checkedIds.isNotEmpty()) {
+                val chipId = checkedIds[0]
+                val duration = when (chipId) {
+                    R.id.chipWork10 -> "10"
+                    R.id.chipWork20 -> "20"
+                    R.id.chipWork30 -> "30"
+                    R.id.chipWork40 -> "40"
+                    else -> ""
+                }
+                if (duration.isNotEmpty()) workInput.setText(duration)
+            }
+        }
+
+        cgBreak.setOnCheckedStateChangeListener { group, checkedIds ->
+            if (checkedIds.isNotEmpty()) {
+                val chipId = checkedIds[0]
+                val duration = when (chipId) {
+                    R.id.chipBreak5 -> "5"
+                    R.id.chipBreak10 -> "10"
+                    R.id.chipBreak15 -> "15"
+                    else -> ""
+                }
+                if (duration.isNotEmpty()) breakInput.setText(duration)
+            }
         }
 
         btnStart.setOnClickListener {

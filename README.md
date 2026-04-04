@@ -7,59 +7,48 @@ TimerApp is a robust Android Kotlin application designed to help users manage th
 ## 🚀 Key Features
 
 ### 1. Dynamic Timer Management
-*   **User-Defined Durations**: Set custom minutes for Work, Break, and Reminder intervals.
-*   **Task Naming**: Label your sessions (e.g., "Coding", "Meeting") for better tracking.
+*   **User-Defined Durations**: Set custom minutes for Work and Break intervals using chips (10, 20, 30, 40m) or manual input.
+*   **Task Naming**: Label your sessions (e.g., "Coding", "Meeting") for detailed tracking.
 *   **Background Reliability**: Powered by `WorkManager` to ensure timers run even if the app is closed or the phone is restarted.
 
-### 2. Interactive Notifications
+### 2. Interactive Notifications & Feedback
 *   **"Time to Relax"**: Triggered after work completion with an "OK" button to start a break.
-*   **Extendable Relax Options**: After a break ends, users can choose to:
-    *   **Re-Relax**: Start another break session.
-    *   **Restart**: Begin a new work session.
-    *   **End**: Terminate the entire session.
-*   **Smart Reminders**: If a break notification is ignored, the app resends it at user-defined intervals.
+*   **End-of-Session Feedback**: Users can "End" a session directly from notifications and provide input on **distractions or issues faced**.
+*   **Inline Remote Input**: Enter feedback directly into the notification without opening the app.
 
-### 3. Auto-Termination
-*   **Idle Protection**: Automatically ends the session and clears notifications if the user does not interact with the "Relaxation Over" prompt within 5 minutes.
+### 3. Session History & List View
+*   **Message-Style List**: Browse through past sessions in a clean, scrollable card-based list (similar to messaging apps).
+*   **Detailed Cards**: Each card shows the **Task Name**, **Date**, and **Actual Duration** (e.g., "Actual Time: 45 min").
+*   **Manual Controls**: Mark active sessions as completed or delete unwanted ones with a single tap.
 
-### 4. Deep Analytics & Logging
-*   **Session-Wise History**: Every session (Start to End) is logged separately.
-*   **Pie Chart Visuals**:
-    *   **Session Level**: View Work vs. Break vs. Idle time for a specific task.
-    *   **Global Level**: View long-term behavior patterns (e.g., % of breaks accepted vs. ignored).
-*   **Firebase Firestore**: Real-time cloud syncing of all productivity data.
+### 4. Advanced Analytics (Dual Pie Charts)
+Every session features two distinct analytics views:
+1.  **Behavior Breakdown**: A pie chart showing how you interacted with notifications (e.g., "Break Accepted", "Task Completed Manually").
+2.  **Time Distribution**: A precise pie chart showing time spent in **Work**, **Break**, and **Idle** states.
 
 ---
 
 ## 🛠 Tech Stack
 *   **Language**: Kotlin
-*   **UI Framework**: XML (ConstraintLayout, Material Design 3)
+*   **UI Framework**: XML (ConstraintLayout, RecyclerView, Material Design 3)
 *   **Background Processing**: Jetpack WorkManager
-*   **Database/Backend**: Firebase Firestore
+*   **Database/Backend**: Firebase Firestore (Real-time syncing)
 *   **Analytics**: Custom Pie Chart Drawing (Canvas API)
-*   **Storage**: SharedPreferences (State tracking)
+*   **Storage**: SharedPreferences (Local state tracking)
 
 ---
 
 ## 📂 Project Structure
 
-### Core Components
-*   **`MainActivity.kt`**: Main entry point for setting durations and starting sessions.
-*   **`FirebaseLogger.kt`**: Singleton for handling Firestore data flow (Sessions, Events, Global Logs).
-*   **`NotificationHelper.kt`**: Manages Notification Channels, Vibrate settings, and UI prompts.
-*   **`TimerReceiver.kt`**: BroadcastReceiver that handles all notification button actions.
+### Core Activity Screens
+*   **`MainActivity.kt`**: Entry point for duration selection and starting sessions.
+*   **`ReportActivity.kt`**: Scrollable list of all session cards with dates and durations.
+*   **`SessionDetailActivity.kt`**: Full-screen view showing detailed dual-pie charts and distractions for a specific task.
 
-### Background Workers (`WorkManager`)
-*   **`WorkWorker.kt`**: Handles the work countdown and triggers the initial break prompt.
-*   **`BreakWorker.kt`**: Handles the break countdown and triggers the post-break options.
-*   **`ReminderWorker.kt`**: Manages the loop for ignored notifications.
-*   **`TerminationWorker.kt`**: Handles the 5-minute inactivity auto-close logic.
-
-### Analytics & UI
-*   **`PieChartView.kt`**: Custom View for drawing interactive, labeled pie charts.
-*   **`SessionListActivity.kt`**: Displays a history of all logged sessions.
-*   **`SessionDetailActivity.kt`**: Shows detailed analytics for a single selected session.
-*   **`ReportActivity.kt`**: Shows global behavior patterns across all sessions.
+### logic & Services
+*   **`FirebaseLogger.kt`**: Singleton handling session creation, auto-completion of old tasks, state updates, and Firestore syncing.
+*   **`NotificationHelper.kt`**: Manages channels and rich notifications with `RemoteInput`.
+*   **`TimerReceiver.kt`**: Handles broadcast actions from notification buttons and text inputs.
 
 ---
 
@@ -67,41 +56,31 @@ TimerApp is a robust Android Kotlin application designed to help users manage th
 
 ### `sessions` (Collection)
 *   `sessionId`: Unique ID (UUID)
-*   `taskName`: User-provided label
+*   `taskName`: User label
 *   `startTime` / `endTime`: Timestamps
-*   `status`: (ACTIVE, ENDED_BY_USER, AUTO_TERMINATED)
-*   **`events` (Sub-collection)**:
-    *   `event`: (BREAK_ACCEPTED, RESTART_CLICKED, etc.)
-    *   `timestamp`: Date
-
-### `user_logs` (Collection)
-*   Global collection for long-term behavior analysis, storing all events from all sessions in one place.
+*   `status`: (IN_PROGRESS, COMPLETED)
+*   `totalTimeMinutes`: Calculated actual duration
+*   `workMs` / `breakMs` / `idleMs`: Precise time tracking per state
+*   `distractions`: User notes on session quality
+*   **`logs` (Sub-collection)**: Individual interaction events (e.g., "BREAK_TRIGGERED").
 
 ---
 
 ## ⚙️ Setup Instructions
 
 ### 1. Firebase Configuration
-1.  Create a project in [Firebase Console](https://console.firebase.google.com/).
-2.  Add an Android App with package name `com.example.timerapp`.
-3.  Download `google-services.json` and place it in the `app/` directory.
-4.  Enable **Firestore Database** in Test Mode.
+1.  Add `com.example.timerapp` to your Firebase project.
+2.  Place `google-services.json` in the `app/` directory.
+3.  Enable **Firestore Database**.
 
-### 2. App Logo
-1.  Right-click `res` folder -> **New** -> **Image Asset**.
-2.  Select your logo image.
-3.  Name it `ic_launcher`.
-4.  Finish the wizard; the app and notifications will update automatically.
-
-### 3. Gradle Sync
-*   Ensure you have Gradle 8.5+ and JDK 17+ configured.
-*   Click **Sync Project with Gradle Files** (Elephant Icon).
+### 2. App Icon
+1.  Use Android Studio's **Image Asset Studio** to set your `ic_launcher`.
+2.  Ensure `ic_launcher` and `ic_launcher_round` are present in `mipmap` folders.
 
 ---
 
 ## 📝 Usage Guide
-1.  Open the app and enter your desired **Work**, **Break**, and **Reminder** durations.
-2.  Toggle **Vibration** preference.
-3.  Click **Start Work Timer** and enter a task name.
-4.  When the notification appears, use the action buttons to manage your flow.
-5.  Visit **View History** at any time to see your productivity charts.
+1.  Open the app, select a preset duration chip or enter manually.
+2.  Enter a **Task Name** and tap **Start Work Timer**.
+3.  Use notifications to manage your flow (OK for break, Restart for work, End to finish).
+4.  Navigate to **View Session History** to analyze your productivity patterns across different days.
